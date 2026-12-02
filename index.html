@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌿 学习工作台 🍃</title>
+<style>
+:root{
+  --green:#8BC34A;--mint:#A5D6A7;--warm:#FFF8E1;--dark:#2E7D32;
+  --txt:#3a4a3a;--sub:#7a8b7a;--line:#dcedc8;--shadow:0 4px 15px rgba(0,0,0,0.06);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Nunito","PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:linear-gradient(135deg,#f1f8e9,#e8f5e9);color:var(--txt);min-height:100vh}
+body::before{content:"🌿";position:fixed;left:12px;bottom:10px;font-size:26px;opacity:.35;z-index:0}
+body::after{content:"🌸";position:fixed;right:14px;bottom:14px;font-size:24px;opacity:.35;z-index:0}
+.container{max-width:1180px;margin:0 auto;padding:20px;position:relative;z-index:1}
+.header{text-align:center;padding:28px 20px;background:rgba(255,255,255,.72);border-radius:24px;margin-bottom:22px;box-shadow:var(--shadow);border:1px solid rgba(165,214,167,.35)}
+.header h1{font-size:27px;color:var(--dark)}
+.header p{color:var(--sub);font-size:13px;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:20px}
+.card{background:var(--warm);border-radius:20px;padding:20px 22px;box-shadow:var(--shadow);border:1px solid rgba(165,214,167,.35);position:relative}
+.card-title{font-size:17px;margin-bottom:16px;display:flex;align-items:center;gap:8px;color:var(--dark)}
+.card-title .leaf{margin-left:auto;font-size:16px;opacity:.6}
+.net{font-size:10px;padding:2px 9px;border-radius:50px;background:#eee;color:#888;font-weight:normal}
+.net.on{background:#dcedc8;color:var(--dark)}
+.net.off{background:#ffccbc;color:#bf360c}
+.btn{background:linear-gradient(135deg,var(--green),var(--mint));color:#fff;border:none;padding:11px 24px;border-radius:50px;font-size:14px;cursor:pointer;font-family:inherit;box-shadow:0 3px 10px rgba(139,195,74,.35);transition:all .28s}
+.btn:hover{transform:translateY(-2px)}
+.btn-block{width:100%;margin-bottom:12px}
+.btn-xs{padding:5px 14px;font-size:12px;border-radius:50px;border:none;cursor:pointer;font-family:inherit}
+.btn-del{background:#ef9a9a;color:#fff}
+input[type=text],textarea{width:100%;padding:12px 18px;border:2px solid var(--line);border-radius:50px;font-size:14px;font-family:inherit;background:#fff;color:var(--txt);margin-bottom:10px;outline:none}
+textarea{height:78px;resize:vertical;border-radius:18px}
+input:focus,textarea:focus{border-color:var(--green)}
+.list-item{background:#fff;border-radius:16px;padding:11px 16px;margin-bottom:9px;display:flex;justify-content:space-between;align-items:center;gap:10px;box-shadow:0 2px 8px rgba(0,0,0,.04);font-size:14px;word-break:break-all;transition:all .3s}
+.list-item .txt{flex:1;line-height:1.5}
+.empty{font-size:12px;color:var(--sub);text-align:center;padding:8px 0}
+.cal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.cal-header span{font-weight:700;color:var(--dark);font-size:15px}
+.cal-header button{background:none;border:none;font-size:19px;color:var(--dark);cursor:pointer;width:32px;height:32px;border-radius:50%;transition:background .3s}
+.cal-header button:hover{background:var(--mint)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
+.cal-name{font-size:11px;color:var(--sub);padding:4px 0;font-weight:700}
+.cal-date{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;font-size:13px;border-radius:50%;cursor:pointer;transition:all .25s;user-select:none;position:relative}
+.cal-date:hover{background:var(--mint);color:#fff}
+.cal-date.picked{background:var(--green);color:#fff;font-weight:700;box-shadow:0 3px 9px rgba(139,195,74,.45)}
+.cal-date.other{opacity:.3;pointer-events:none}
+.cal-date.checked::after{content:"✓";position:absolute;bottom:-2px;right:-2px;background:var(--green);color:#fff;font-size:9px;width:14px;height:14px;border-radius:50%;display:flex;align-items:center;justify-content:center;line-height:1}
+.cal-tip{font-size:12px;color:var(--sub);margin-top:12px;text-align:center}
+.check-item{background:#fff;border-radius:16px;padding:11px 14px;margin-bottom:9px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 8px rgba(0,0,0,.04);transition:all .3s}
+.check-item input[type=checkbox]{width:18px;height:18px;accent-color:var(--green);cursor:pointer;flex-shrink:0}
+.check-item .ctxt{flex:1;font-size:14px;line-height:1.5;transition:all .3s}
+.check-item.done{background:#f0fdf4}
+.check-item.done .ctxt{text-decoration:line-through;color:#9ca3af}
+.check-row{display:flex;gap:8px;margin-bottom:12px}
+.check-row input{flex:1;margin-bottom:0}
+.streak-box{background:linear-gradient(135deg,#f1f8e9,#e8f5e9);border-radius:16px;padding:14px;text-align:center;border-left:5px solid var(--green);margin-top:12px}
+.streak-box b{font-size:28px;color:var(--green);display:block}
+.streak-box span{font-size:12px;color:var(--sub)}
+.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.tab{padding:7px 17px;border-radius:50px;background:#fff;border:2px solid var(--line);font-size:13px;cursor:pointer;transition:all .28s;color:var(--sub);font-family:inherit}
+.tab.active{background:var(--green);color:#fff;border-color:var(--green)}
+.tab-pane{display:none}
+.tab-pane.active{display:block}
+.note-item{background:#fff;border-radius:16px;padding:13px 15px;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.note-item h4{font-size:14px;margin-bottom:5px;color:var(--dark)}
+.note-item p{font-size:13px;color:var(--sub);line-height:1.7}
+.hot-box{background:linear-gradient(135deg,#f1f8e9,#e8f5e9);border-radius:16px;padding:16px;border-left:5px solid var(--green)}
+.hot-tag{display:inline-block;background:var(--green);color:#fff;font-size:11px;padding:3px 12px;border-radius:50px;margin-bottom:10px}
+.hot-box h4{font-size:15px;line-height:1.6;margin-bottom:8px;color:var(--dark)}
+.hot-box p{font-size:13px;color:var(--sub);line-height:1.8}
+.tip-item{background:#fff;border-radius:16px;padding:13px 15px;margin-bottom:10px;font-size:13px;line-height:1.7;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.tip-item b{color:var(--dark)}
+.tip-item .from{display:block;font-size:11px;color:#a0b0a0;margin-top:4px}
+.book-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.book{display:flex;gap:12px;align-items:center;background:#fff;border-radius:16px;padding:12px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.book-cover{width:46px;height:62px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.book-info h4{font-size:13px;margin-bottom:4px;color:var(--dark);line-height:1.4}
+.book-info p{font-size:11px;color:var(--sub)}
+.footer{text-align:center;font-size:12px;color:var(--sub);padding:18px 0 6px}
+.loading{font-size:12px;color:var(--sub);text-align:center;padding:8px}
+@media(max-width:768px){.grid{grid-template-columns:1fr}.header h1{font-size:23px}.container{padding:14px}}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header"><h1>🌿 学习工作台 🍃</h1><p>记录灵感 · 管理学习 · 每日成长一点点 🌸</p></div>
+  <div class="grid">
+    <div class="card">
+      <h3 class="card-title">📅 日历 <span class="leaf">🍃</span></h3>
+      <div class="cal-header"><button onclick="calMove(-1)">‹</button><span id="calTitle"></span><button onclick="calMove(1)">›</button></div>
+      <div class="cal-grid" id="calGrid"></div>
+      <p class="cal-tip">已标记「今日」：<span id="pickTxt">未标记</span></p>
+    </div>
+    <div class="card">
+      <h3 class="card-title">📝 备忘录 <span class="leaf">🌿</span></h3>
+      <input type="text" id="todoIn" placeholder="记下一件要做的事…" onkeydown="if(event.key==='Enter')addTodo()">
+      <button class="btn btn-block" onclick="addTodo()">＋ 添加事项</button>
+      <div id="todoList"></div>
+    </div>
+    <div class="card">
+      <h3 class="card-title">💡 灵感记录 <span class="leaf">🌸</span></h3>
+      <textarea id="ideaIn" placeholder="想到什么就写下来…"></textarea>
+      <button class="btn btn-block" onclick="addIdea()">💾 保存灵感</button>
+      <div id="ideaList"></div>
+    </div>
+    <div class="card">
+      <h3 class="card-title">📚 学习笔记 <span class="leaf">🍃</span></h3>
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab(this,'micro')">🦠 微生物</button>
+        <button class="tab" onclick="switchTab(this,'coding')">💻 编程</button>
+        <button class="tab" onclick="switchTab(this,'reading')">📖 阅读</button>
+      </div>
+      <div id="micro" class="tab-pane active">
+        <div class="note-item"><h4>革兰氏染色</h4><p>结晶紫初染 → 碘液媒染 → 95%乙醇脱色 → 番红复染。</p></div>
+        <div class="note-item"><h4>病毒的特点</h4><p>无细胞结构，由核酸 + 蛋白质衣壳构成，必须寄生在活细胞内复制。</p></div>
+      </div>
+      <div id="coding" class="tab-pane">
+        <div class="note-item"><h4>HTML 语义化</h4><p>header / nav / main / section / article。</p></div>
+        <div class="note-item"><h4>CSS 居中</h4><p>display:flex; justify-content:center; align-items:center;</p></div>
+      </div>
+      <div id="reading" class="tab-pane">
+        <div class="note-item"><h4>《原子习惯》</h4><p>每天进步 1%，一年后你会强大 37 倍。</p></div>
+        <div class="note-item"><h4>读书感悟</h4><p>每天读 30 分钟，是成本最低的成长方式 🌸</p></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3 class="card-title">✅ 每日打卡 <span class="leaf">🌿</span></h3>
+      <p class="cal-tip" id="checkDateTip"></p>
+      <div class="check-row">
+        <input type="text" id="checkIn" placeholder="添加打卡任务…" onkeydown="if(event.key==='Enter')addCheck()">
+        <button class="btn" onclick="addCheck()">＋</button>
+      </div>
+      <div id="checkList"></div>
+      <div class="streak-box"><b id="streakNum">0</b><span>连续打卡天数 🌱</span></div>
+    </div>
+    <div class="card">
+      <h3 class="card-title">🔬 科研热点 <span class="net" id="netHot">连接中…</span><span class="leaf">🌿</span></h3>
+      <div id="hotBox"><p class="loading">正在从接口加载今日科研热点…</p></div>
+    </div>
+    <div class="card">
+      <h3 class="card-title">🤖 AI 学习指南 <span class="net" id="netAi">连接中…</span><span class="leaf">🍃</span></h3>
+      <div id="aiBox"><p class="loading">正在加载 AI 技巧…</p></div>
+    </div>
+    <div class="card">
+      <h3 class="card-title">✨ 每日一句 <span class="net" id="netQuote">连接中…</span><span class="leaf">🌸</span></h3>
+      <div class="hot-box"><span class="hot-tag">接口实时</span><p id="quoteBox" class="loading">正在加载…</p></div>
+    </div>
+    <div class="card">
+      <h3 class="card-title">📖 图书馆 <span class="leaf">🌸</span></h3>
+      <div class="book-grid">
+        <div class="book"><div class="book-cover" style="background:#DCEDC8">📗</div><div class="book-info"><h4>《原子习惯》</h4><p>James Clear</p></div></div>
+        <div class="book"><div class="book-cover" style="background:#FFF9C4">📙</div><div class="book-info"><h4>《深度工作》</h4><p>Cal Newport</p></div></div>
+        <div class="book"><div class="book-cover" style="background:#F8BBD0">📕</div><div class="book-info"><h4>《认知觉醒》</h4><p>周岭</p></div></div>
+        <div class="book"><div class="book-cover" style="background:#B3E5FC">📘</div><div class="book-info"><h4>《如何学习》</h4><p>Benedict Carey</p></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">🌿 今天也要元气满满哦 🍃🌸</div>
+</div>
+<script>
+/* ===== 工具 ===== */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+const load=k=>JSON.parse(localStorage.getItem(k)||'[]');
+const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const fmtDate=ds=>{const p=new Date(ds);return `${p.getMonth()+1}月${p.getDate()}日`};
+
+/* ===== 日历 ===== */
+let calCur=new Date(), picked=localStorage.getItem('calPick')||today();
+let checks=load('checks');
+const MON=['一月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','十二月'];
+function renderCal(){
+  const y=calCur.getFullYear(),m=calCur.getMonth();
+  document.getElementById('calTitle').textContent=y+'年 '+MON[m];
+  const first=new Date(y,m,1).getDay(), days=new Date(y,m+1,0).getDate();
+  let h=['日','一','二','三','四','五','六'].map(d=>`<div class="cal-name">${d}</div>`).join('');
+  for(let i=first-1;i>=0;i--) h+=`<div class="cal-date other"></div>`;
+  for(let d=1;d<=days;d++){
+    const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    h+=`<div class="cal-date${ds===picked?' picked':''}${checks.includes(ds)?' checked':''}" data-d="${ds}">${d}</div>`;
+  }
+  const tail=(7-(first+days)%7)%7;
+  for(let d=1;d<=tail;d++) h+=`<div class="cal-date other">${d}</div>`;
+  const grid=document.getElementById('calGrid');
+  grid.innerHTML=h;
+  grid.querySelectorAll('.cal-date[data-d]').forEach(el=>el.onclick=()=>{
+    picked=el.dataset.d;localStorage.setItem('calPick',picked);renderCal();renderChecks();
+  });
+  document.getElementById('pickTxt').textContent=fmtDate(picked);
+}
+function calMove(n){calCur.setMonth(calCur.getMonth()+n);renderCal()}
+
+/* ===== 备忘录 ===== */
+let todos=load('todos');
+function renderTodos(){
+  document.getElementById('todoList').innerHTML=todos.length?todos.map((t,i)=>`<div class="list-item"><span class="txt">${esc(t)}</span><button class="btn-xs btn-del" onclick="delTodo(${i})">删除</button></div>`).join(''):'<p class="empty">还没有事项 🌿</p>';
+}
+function addTodo(){const v=document.getElementById('todoIn').value.trim();if(!v)return;todos.unshift(v);save('todos',todos);document.getElementById('todoIn').value='';renderTodos()}
+function delTodo(i){todos.splice(i,1);save('todos',todos);renderTodos()}
+
+/* ===== 灵感 ===== */
+let ideas=load('ideas');
+function renderIdeas(){
+  document.getElementById('ideaList').innerHTML=ideas.length?ideas.map((t,i)=>`<div class="list-item"><span class="txt">💡 ${esc(t)}</span><button class="btn-xs btn-del" onclick="delIdea(${i})">删除</button></div>`).join(''):'<p class="empty">灵感仓库空空的 🍃</p>';
+}
+function addIdea(){const el=document.getElementById('ideaIn'),v=el.value.trim();if(!v)return alert('先写点什么再保存哦 🌸');ideas.unshift(v);save('ideas',ideas);el.value='';renderIdeas()}
+function delIdea(i){ideas.splice(i,1);save('ideas',ideas);renderIdeas()}
+
+/* ===== 标签 ===== */
+function switchTab(btn,id){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));btn.classList.add('active');document.getElementById(id).classList.add('active')}
+
+/* ===== 每日打卡（按日期存储） ===== */
+function key(ds){return 'checks_'+ds}
+function loadTasks(ds){return JSON.parse(localStorage.getItem(key(ds))||'[]')}
+function saveTasks(ds,t){localStorage.setItem(key(ds),JSON.stringify(t))}
+function renderChecks(){
+  const tasks=loadTasks(picked);
+  document.getElementById('checkDateTip').textContent=`📌 ${fmtDate(picked)} 的打卡任务`;
+  document.getElementById('checkList').innerHTML=tasks.length?tasks.map((t,i)=>`<div class="check-item${t.done?' done':''}"><input type="checkbox" ${t.done?'checked':''} onchange="toggleCheck(${i})"><span class="ctxt">${esc(t.txt)}</span><button class="btn-xs btn-del" onclick="delCheck(${i})">✕</button></div>`).join(''):'<p class="empty">这天还没有打卡任务，添加一条吧 🌱</p>';
+  updateStreak();
+}
+function addCheck(){const v=document.getElementById('checkIn').value.trim();if(!v)return;const t=loadTasks(picked);t.push({txt:v,done:false});saveTasks(picked,t);document.getElementById('checkIn').value='';renderChecks();syncCheck()}
+function toggleCheck(i){const t=loadTasks(picked);t[i].done=!t[i].done;saveTasks(picked,t);renderChecks();syncCheck()}
+function delCheck(i){const t=loadTasks(picked);t.splice(i,1);saveTasks(picked,t);renderChecks();syncCheck()}
+function syncCheck(){
+  const t=loadTasks(picked), all=t.length>0&&t.every(x=>x.done);
+  if(all){if(!checks.includes(picked))checks.push(picked)}else{checks=checks.filter(d=>d!==picked)}
+  save('checks',checks);renderCal();
+}
+function updateStreak(){
+  let n=0,d=new Date();
+  while(true){const ds=d.toISOString().slice(0,10);if(checks.includes(ds)){n++;d.setDate(d.getDate()-1)}else break}
+  document.getElementById('streakNum').textContent=n;
+}
+
+/* ===== 接口：串行队列，避免一言 QPS 3.5 被限流 ===== */
+const cache={};
+let queue=Promise.resolve();
+function bump(id,ok){const el=document.getElementById(id);if(!el)return;el.textContent=ok?'接口在线':'离线兜底';el.className='net '+(ok?'on':'off')}
+
+function fetchJSON(url){
+  return new Promise(resolve=>{
+    queue=queue.then(()=>new Promise(done=>{
+      const timer=setTimeout(()=>{done();resolve(null)},6000);
+      fetch(url,{cache:'no-cache'})
+        .then(r=>r.ok?r.json():(done(),resolve(null)))
+        .then(j=>{clearTimeout(timer);done();resolve(j||null)})
+        .catch(()=>{clearTimeout(timer);done();resolve(null)});
+    }));
+  });
+}
+
+/* 一言接口：一次只取 1 条，多条靠多次串行请求（间隔自动拉开） */
+async function hitokoto(cats){
+  const url='https://v1.hitokoto.cn/?encode=json&max_length=42'+cats.map(c=>'&c='+c).join('');
+  const d=await fetchJSON(url);
+  return d&&d.hitokoto?d:null;
+}
+
+/* ===== 科研热点 ===== */
+const HOT_FB=[
+  {tag:"🔥 脑机接口",title:"非侵入式脑机接口搭上 AI 快车",content:"AI 生成候选短语，用户直接选择表达意图，语义交流速度达到传统词典式方法的近 3 倍。"},
+  {tag:"🔥 微生物组",title:"肠道菌群与学习记忆的关联",content:"特定菌群代谢物可影响海马体突触可塑性，为认知干预提供新思路。"},
+  {tag:"🔥 合成生物学",title:"人工细胞工厂高效合成天然产物",content:"通过重构代谢通路，实现高附加值活性成分在微生物中的定向合成。"},
+  {tag:"🔥 基因编辑",title:"新型碱基编辑器实现精准单碱基替换",content:"不产生 DNA 双链断裂即可完成点突变修正，脱靶风险显著降低。"},
+  {tag:"🔥 纳米医学",title:"智能纳米载体用于靶向药物递送",content:"响应病灶微环境释放药物，提高局部疗效并降低全身副作用。"}
+];
+async function loadHotspot(){
+  const fb=HOT_FB[new Date().getDate()%HOT_FB.length];
+  const d=await hitokoto(['i','k']);
+  bump('netHot',!!d);
+  const hot=d?{tag:"🔥 今日热词",title:d.hitokoto,content:`—— ${d.from||'一言'}｜分类：诗词·哲学 · 每日由接口更新`}:fb;
+  document.getElementById('hotBox').innerHTML=`<div class="hot-box"><span class="hot-tag">${hot.tag}</span><h4>${hot.title}</h4><p>${esc(hot.content)}</p></div>`;
+}
+
+/* ===== AI 学习指南：3 条各不相同（串行取 3 次 + 去重 + 兜底补足） ===== */
+const AI_FB=[
+  {title:"结构化提示词",content:"角色 + 任务 + 要求 + 格式，AI 输出立刻变精准 🎯"},
+  {title:"扮演特定角色",content:"让 AI 扮演助教 / 编辑 / 面试官，回答会更专业 📝"},
+  {title:"任务拆分",content:"大任务拆成小步骤逐步提问，再让它帮你复盘总结 🌱"}
+];
+async function loadAITips(){
+  const got=[];const seen=new Set();
+  const groups=[['k'],['d'],['f','l']];
+  for(const g of groups){
+    const d=await hitokoto(g);
+    if(d&&!seen.has(d.hitokoto)){seen.add(d.hitokoto);got.push(d)}
+  }
+  bump('netAi',got.length>0);
+  const tips=got.map((d,i)=>({title:`技巧${i+1}`,content:d.hitokoto,from:d.from||''}));
+  while(tips.length<3){const i=tips.length;tips.push({...AI_FB[i],from:'本地固定文案'})}
+  document.getElementById('aiBox').innerHTML=tips.map(t=>`<div class="tip-item"><b>${t.title}：</b>${esc(t.content)}<span class="from">出处：${esc(t.from)}</span></div>`).join('');
+}
+
+/* ===== 每日一句 ===== */
+async function loadQuote(){
+  const d=await hitokoto(['i','d','h','k']);
+  bump('netQuote',!!d);
+  document.getElementById('quoteBox').textContent=d?d.hitokoto:'每一天都是新的开始 🌿（离线）';
+}
+
+/* ===== 初始化 ===== */
+renderCal();renderTodos();renderIdeas();renderChecks();
+loadHotspot();loadAITips();loadQuote();
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden&&!cache.day){cache.day=today();loadHotspot();loadAITips();loadQuote()}
+});
+</script>
+</body>
+</html>
